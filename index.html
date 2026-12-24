@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Calendar Puzzle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Gaegu:wght@700&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1.0.0"></head><body>
+<header><a class="brand" href="#home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M2 2h30v20H22v10H2z" fill="#FBF8DC" stroke="#1F3F52" stroke-width="3"/><path d="M12 2v30M22 2v20M2 12h30M2 22h20" stroke="#1F3F52" stroke-width="2"/></svg><span>Calendar Puzzle<small>by CCL · IIT Gandhinagar</small></span></a>
+<nav aria-label="Sections"><a href="#home">Home</a><a href="#learn">Learn</a><a href="#lab">Try It Lab</a><a href="#missions">Missions</a><a href="#puzzles">Puzzles</a><a href="#practice">Practice</a></nav></header>
+<main>
+<section id="home" class="view"><p class="hand">Can two shapes cover equal space but have different perimeters?</p><h1>Calendar Puzzle</h1><p>Imagine opening a calendar and seeing only today’s date. Can you hide every other date using these pieces?</p><a class="btn alt" href="#learn">Start</a><div id="hero" class="pic"></div><div id="kit" class="row"></div></section>
+<section id="learn" class="view"><h2>Learn</h2><div class="panel"><div id="step" aria-live="polite"></div></div><div class="row"><button class="btn" id="back">Back</button><span id="count" class="hand"></span><button class="btn alt" id="next">Next</button></div></section>
+<section id="lab" class="view"><h2>Try It Lab</h2><p>Drag a piece, or tap a piece and then tap a date. Tap a placed piece to lift it. Keyboard: arrows move, R turns, F flips, Enter places, Delete lifts.</p>
+<div class="row"><label>Date to keep showing <select id="date"></select></label><button class="btn" id="today">Today</button><b id="left"></b></div>
+<div class="lab"><div id="board" tabindex="0" role="application" aria-label="Calendar board"></div><div><div id="tray" class="row"></div><div class="row"><button class="btn" id="turn">Turn</button><button class="btn" id="flip">Flip</button><button class="btn" id="undo">Undo</button><button class="btn" id="clear">Clear</button><button class="btn alt" id="hint">Hint</button></div><p id="msg" class="fb" aria-live="polite"></p></div></div>
+<div id="saved" class="row"></div></section>
+<section id="missions" class="view"><h2>Missions</h2><div id="mlist"></div></section>
+<section id="puzzles" class="view"><h2>Puzzles</h2><div id="plist"></div></section>
+<section id="practice" class="view"><h2>Practice</h2><div id="quiz" class="panel"></div></section>
+</main>
+<footer><a href="Calendar-Puzzle-Chapter.pdf" download>Download chapter</a><a href="Calendar-Puzzle-Fill-In.pdf" download>Download fill-in pages</a><p>Print pages with the board and pieces at actual size on A4.<br>Centre for Creative Learning, IIT Gandhinagar · Grade 5 · CT &amp; AI Unplugged · Chapter 3</p></footer>
+<script src="script.js?v=1.0.0"></script></body></html>
