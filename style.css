@@ -509,3 +509,42 @@ dialog[open] {
 .fb:empty {
     visibility: hidden
 }
+
+#menu {
+    display: none
+}
+
+@media(max-width:800px) {
+    header {
+        flex-wrap: nowrap;
+        align-items: center
+    }
+
+    #menu {
+        display: inline-flex;
+        flex: none
+    }
+
+    nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        background: var(--cream);
+        border-bottom: 3px solid var(--navy);
+        padding: 8px 12px;
+        max-height: 75vh;
+        overflow-y: auto
+    }
+
+    nav.open {
+        display: flex
+    }
+
+    nav a {
+        padding: 11px 16px;
+        text-align: center
+    }
+}

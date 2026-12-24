@@ -155,3 +155,7 @@ $('#spin').innerHTML = names.map((n, i) => pic(n).replace('<svg ', `<svg style="
 const swap = q => { $('#plist').hidden = q; $('#practice').hidden = !q; $('#tabP').setAttribute('aria-pressed', !q); $('#tabQ').setAttribute('aria-pressed', q) }; $('#tabP').onclick = () => swap(false); $('#tabQ').onclick = () => swap(true); $('#kit').innerHTML = names.map(n => `<figure>${pic(n)}<figcaption>${n}</figcaption></figure>`).join('');
 function route() { const v = location.hash.slice(1) || 'home'; document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id == v)); document.querySelectorAll('nav a').forEach(a => a.hash == '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0) }
 addEventListener('hashchange', route); reset(today); step(); quiz(); route();
+const menu = v => { $('#nav').classList.toggle('open', v); $('#menu').setAttribute('aria-expanded', v) };
+$('#menu').onclick = () => menu(!$('#nav').classList.contains('open'));
+addEventListener('click', e => { if (!e.target.closest('#menu')) menu(false) });
+addEventListener('keydown', e => { if (e.key == 'Escape' && $('#nav').classList.contains('open')) { menu(false); $('#menu').focus() } });
