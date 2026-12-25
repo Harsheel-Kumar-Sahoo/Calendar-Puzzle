@@ -548,3 +548,9 @@ dialog[open] {
         text-align: center
     }
 }
+.btn[hidden] { display: none }
+.confetti { position: fixed; top: -12px; width: 10px; height: 14px; pointer-events: none; z-index: 10; animation: fall 2s ease-in forwards }
+@keyframes fall { to { transform: translateY(105vh) rotate(720deg) } }
+#dayPick[hidden], #weekPick[hidden] { display: none }
+#weekPick { margin: 0 }
+#board.week svg { max-width: 540px; margin: auto }
