@@ -18,11 +18,13 @@ function pic(n, c = shape(n), nums) {
 }
 /* second puzzle: month + day + weekday, 3 four-square and 7 five-square pieces */
 const WEEK = { Red: ['#F47C7C', '00 01 02 03'], Brown: ['#C9A27E', '00 01 02 12'], Grey: ['#B8C4CC', '00 01 11 12'], Lime: ['#D7E34F', '02 03 10 11 12'], Coral: ['#FF8A65', '00 01 10 20 30'], Sky: ['#8FDBF0', '00 01 10 11 20'], Indigo: ['#96A0EC', '00 10 11 12 22'], Gold: ['#E0B030', '00 01 02 12 22'], Mint: ['#A8E6C1', '00 01 02 11 21'], Plum: ['#D88BC8', '00 01 02 10 12'] };
-Object.assign(P, WEEK);
+Object.assign(P, WEEK, { Slate: ['#9FB3C8', '00 01 10 11 20 21'] });
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), DAYS = 'Sun Mon Tue Wed Thu Fri Sat'.split(' '), nums = [...Array(31)].map((_, i) => String(i + 1));
 /* each list is the board read row by row; null is a blocked square */
 const MODES = {
     day: { rows: 5, names, labels: nums },
+    /* third puzzle: date + weekday, six date pieces (not Blue) and a 2 by 3 rectangle */
+    mid: { rows: 6, names: [...names.filter(n => n != 'Blue'), 'Slate'], labels: [...nums, ...DAYS.slice(0, 4), null, null, null, null, ...DAYS.slice(4)] },
     week: { rows: 8, names: Object.keys(WEEK), labels: [...MONTHS.slice(0, 6), null, ...MONTHS.slice(6), null, ...nums, ...DAYS.slice(0, 4), null, null, null, null, ...DAYS.slice(4)] }
 };
 let M = MODES.day;
@@ -41,7 +43,7 @@ function calendar(date, placed = {}, ghost, bad = [], anim) {
 const EXAMPLE = { Yellow: '00 10 20 30 31', Purple: '01 02 11 12 22', Pink: '03 04 05 13 23', Teal: '06 16 26 25 36', Green: '14 15 24 34 35', Orange: '32 33 40 41 42' };
 const example = list => Object.fromEntries(list.map(n => [n, parse(EXAMPLE[n])]));
 function weekCalendar(shown, placed = {}, ghost, bad = []) {
-    const L = MODES.week.labels; let s = `<svg viewBox="-4 -4 708 808" role="img" aria-label="Calendar, ${shown.map(i => L[i]).join(' ')} left showing">`;
+    const L = M.labels; let s = `<svg viewBox="-4 -4 708 ${M.rows * 100 + 8}" role="img" aria-label="Calendar, ${shown.map(i => L[i]).join(' ')} left showing">`;
     L.forEach((t, i) => { if (t == null) return; const x = i % 7 * 100, y = (i / 7 | 0) * 100; s += `<rect x="${x}" y="${y}" width="100" height="100" fill="${shown.includes(i) ? '#FFF0B5' : bad.includes(i) ? '#FFD3C2' : '#fff'}" stroke="#718b94" stroke-width="2"/><text x="${x + 50}" y="${y + 62}" text-anchor="middle" font-size="32" font-weight="700" fill="#1F3F52">${t}</text>` });
     Object.entries(placed).forEach(([n, c]) => s += `<g>${blocks(c, P[n][0], 100)}</g>`);
     if (ghost) s += `<g opacity=".55">${blocks(ghost.cells.filter(valid), ghost.ok ? P[ghost.n][0] : '#B3411A', 100)}</g>`; return s + '</svg>'
@@ -50,22 +52,22 @@ function weekCalendar(shown, placed = {}, ghost, bad = []) {
 let date = 16, placed = {}, sel = null, shapes = {}, hist = [], cur = [0, 0], ghost = null, goal = null, drag = null, solved = new Set;
 Object.keys(P).forEach(n => shapes[n] = shape(n));
 let wk = [0, 1, 0]; /* month, day, weekday */
-const shownCells = () => M == MODES.day ? [date - 1] : [MONTHS[wk[0]], String(wk[1]), DAYS[wk[2]]].map(t => M.labels.indexOf(t));
+const shownCells = () => M == MODES.day ? [date - 1] : [...(M == MODES.week ? [MONTHS[wk[0]]] : []), String(wk[1]), DAYS[wk[2]]].map(t => M.labels.indexOf(t));
 const draw = (g, bad) => M == MODES.day ? calendar(date, placed, g, bad) : weekCalendar(shownCells(), placed, g, bad);
 const free = () => M.names.filter(n => !placed[n]), occ = () => [...Object.values(placed).map(mask), mask(shownCells().map(i => [i / 7 | 0, i % 7]))].reduce(join, blocked());
 const fits = c => c.every(valid) && !hits(mask(c), occ());
-const SPOTS = {}; Object.values(MODES).forEach(mode => { M = mode; M.names.forEach(n => { SPOTS[n] = []; for (const o of orients(shape(n))) for (let r = 0; r < M.rows; r++)for (let c = -4; c < 7; c++) { const k = cellsAt(o, r, c); if (k.every(valid)) SPOTS[n].push({ m: mask(k), c: k, first: Math.min(...k.map(idx)) }) } }) }); M = MODES.day;
+Object.values(MODES).forEach(mode => { M = mode; const SPOTS = M.spots = {}; M.names.forEach(n => { SPOTS[n] = []; for (const o of orients(shape(n))) for (let r = 0; r < M.rows; r++)for (let c = -4; c < 7; c++) { const k = cellsAt(o, r, c); if (k.every(valid)) SPOTS[n].push({ m: mask(k), c: k, first: Math.min(...k.map(idx)) }) } }) }); M = MODES.day;
 /* fill the first empty square each time; only try placements that start there */
 function solve(o, left) {
     let i = 0; while (i < M.rows * 7 && has(o, i)) i++; if (i == M.rows * 7) return [];
-    for (const n of left) for (const p of SPOTS[n]) if (p.first == i && !hits(p.m, o)) { const rest = solve(join(o, p.m), left.filter(x => x != n)); if (rest) return [[n, p.c], ...rest] }
+    for (const n of left) for (const p of M.spots[n]) if (p.first == i && !hits(p.m, o)) { const rest = solve(join(o, p.m), left.filter(x => x != n)); if (rest) return [[n, p.c], ...rest] }
     return null
 }
 function gaps() {
     const seen = new Set, o = occ(), bad = [], sums = free().reduce((set, n) => { for (const v of [...set]) set.add(v + shape(n).length); return set }, new Set([0]));
     for (let i = 0; i < M.rows * 7; i++) {
         if (has(o, i) || seen.has(i)) continue; const g = [], q = [i]; seen.add(i); while (q.length) { const j = q.pop(); g.push(j); const r = j / 7 | 0, c = j % 7; for (const p of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) if (valid(p) && !has(o, idx(p)) && !seen.has(idx(p))) { seen.add(idx(p)); q.push(idx(p)) } }
-        const m = mask(g.map(j => [j / 7 | 0, j % 7])); if (!sums.has(g.length) || g.length <= 5 && !free().some(n => SPOTS[n].some(p => p.m[0] == m[0] && p.m[1] == m[1]))) bad.push(...g)
+        const m = mask(g.map(j => [j / 7 | 0, j % 7])); if (!sums.has(g.length) || g.length <= 5 && !free().some(n => M.spots[n].some(p => p.m[0] == m[0] && p.m[1] == m[1]))) bad.push(...g)
     } return bad
 }
 const say = t => $('#msg').textContent = t;
@@ -77,7 +79,7 @@ function render() {
 function save() { hist.push(JSON.stringify(placed)) }
 function after() {
     const bad = render(); if (!left()) {
-        const day = M == MODES.day, out = free()[0], what = day ? `Date ${date}` : `${MONTHS[wk[0]]} ${wk[1]}, ${DAYS[wk[2]]}`, k = (day ? date : 'week' + wk) + key(Object.entries(placed).sort());
+        const day = M == MODES.day, out = free()[0], what = day ? `Date ${date}` : `${M == MODES.week ? MONTHS[wk[0]] + ' ' : 'Date '}${wk[1]}, ${DAYS[wk[2]]}`, k = (day ? date : mode + wk) + key(Object.entries(placed).sort());
         say(`Solved! ${what} is showing${day ? ` and ${out} is left out` : ''}. What changed when you moved your last piece? Tell your partner, then clear and find a different way.`);
         if (!solved.has(k)) { solved.add(k); const d = el('figure', draw() + `<figcaption>${what}${day ? `, ${out} unused` : ''}</figcaption>`); d.style.width = '170px'; $('#saved').append(d) } if (goal) { done(goal); goal = null } G.solved(k)
     }
@@ -109,19 +111,22 @@ $('#clear').onclick = () => { save(); placed = {}; G.fresh(0); sel = ghost = nul
 $('#hint').onclick = () => { const s = solve(occ(), free()); if (!s) { say('No way to finish from here. Lift one or two pieces and try again.'); return } if (!s.length) return; const [n, c] = s[0]; ghost = { n, cells: c, ok: true }; G.hints++; render(); say(`Try ${n} where you see it. Turn or flip it to match.`); ghost = null };
 for (let i = 1; i < 32; i++)$('#date').append(new Option(i, i)); $('#date').onchange = e => { goal = null; reset(+e.target.value) }; $('#today').onclick = () => { goal = null; M == MODES.day ? reset(new Date().getDate()) : todayWeek() };
 /* switching between the two puzzles keeps each board as you left it */
-const stash = {};
+const stash = {}; let mode = 'day';
+const intro = () => mode == 'day' ? 'Pick a piece to start.' : `Keep the ${mode == 'week' ? 'month, day' : 'date'} and weekday showing. Use all ${M.names.length} pieces.`;
+const syncPicks = () => ['wm', 'wd', 'ww'].forEach((id, i) => $('#' + id).value = wk[i]);
 function setMode(name) {
-    if (M == MODES[name]) return; stash[M == MODES.day ? 'day' : 'week'] = { placed, hist, preset: G.preset, hints: G.hints, t0: G.t0 };
-    M = MODES[name]; const v = stash[name] || { placed: {}, hist: [], preset: 0, hints: 0, t0: 0 }; ({ placed, hist } = v); Object.assign(G, { preset: v.preset, hints: v.hints, t0: v.t0 });
-    sel = ghost = goal = null; cur = [0, 0]; const day = name == 'day';
-    $('#modeDay').setAttribute('aria-pressed', day); $('#modeWeek').setAttribute('aria-pressed', !day); $('#dayPick').hidden = !day; $('#weekPick').hidden = day; $('#logic').hidden = !day; $('#hint').hidden = day; $('#board').classList.toggle('week', !day);
-    render(); say(day ? 'Pick a piece to start.' : 'Keep the month, day and weekday showing. Use all 10 pieces.')
+    if (mode == name) return; stash[mode] = { placed, hist, wk, preset: G.preset, hints: G.hints, t0: G.t0 };
+    mode = name; M = MODES[name]; const t = new Date(), v = stash[name] || { placed: {}, hist: [], wk: [t.getMonth(), t.getDate(), t.getDay()], preset: 0, hints: 0, t0: 0 }; ({ placed, hist, wk } = v); Object.assign(G, { preset: v.preset, hints: v.hints, t0: v.t0 });
+    sel = ghost = goal = null; cur = [0, 0]; const day = name == 'day'; syncPicks();
+    for (const [id, m] of [['modeDay', 'day'], ['modeMid', 'mid'], ['modeWeek', 'week']]) $('#' + id).setAttribute('aria-pressed', m == name);
+    $('#dayPick').hidden = !day; $('#weekPick').hidden = day; $('#wm').parentElement.hidden = name != 'week'; $('#logic').hidden = !day; $('#hint').hidden = day; $('#board').classList.toggle('week', name == 'week');
+    render(); say(intro())
 }
-function resetWeek(m, d, w) { wk = [m, d, w];['wm', 'wd', 'ww'].forEach((id, i) => $('#' + id).value = wk[i]); placed = {}; hist = []; G.fresh(0); sel = ghost = null; render(); say('Keep the month, day and weekday showing. Use all 10 pieces.') }
+function resetWeek(m, d, w) { wk = [m, d, w]; syncPicks(); placed = {}; hist = []; G.fresh(0); sel = ghost = null; render(); say(intro()) }
 const todayWeek = () => { const t = new Date(); resetWeek(t.getMonth(), t.getDate(), t.getDay()) };
 MONTHS.forEach((t, i) => $('#wm').append(new Option(t, i))); nums.forEach(t => $('#wd').append(new Option(t, t))); DAYS.forEach((t, i) => $('#ww').append(new Option(t, i)));
 ['wm', 'wd', 'ww'].forEach(id => $('#' + id).onchange = () => resetWeek(+$('#wm').value, +$('#wd').value, +$('#ww').value));
-$('#modeDay').onclick = () => setMode('day'); $('#modeWeek').onclick = () => setMode('week');
+$('#modeDay').onclick = () => setMode('day'); $('#modeMid').onclick = () => setMode('mid'); $('#modeWeek').onclick = () => setMode('week');
 /* shared question */
 function ask(box, q, opts, ans, tip, onRight, onTry) {
     const d = el('div', `<p><b>${q}</b></p>`), r = el('div', '', 'row'), f = el('p', '', 'fb'); f.setAttribute('aria-live', 'polite'); let tried = false;
@@ -141,7 +146,7 @@ const G = {
         if (this.preset) return this.party();
         const secs = this.t0 ? Math.round((Date.now() - this.t0) / 1000) : 0, stars = Math.max(1, 3 - this.hints), d = this.data;
         const fresh = this.mark('sol:' + key); if (fresh) d.sols++;
-        const b = M == MODES.day ? 'best' : 'bestWeek'; if (secs && (!d[b] || secs < d[b])) d[b] = secs;
+        const b = { day: 'best', mid: 'bestMid', week: 'bestWeek' }[mode]; if (secs && (!d[b] || secs < d[b])) d[b] = secs;
         this.store();
         this.pop('★'.repeat(stars) + ' Solved', `Time ${secs} seconds (best ${d[b]}). ${fresh ? 'A new solution.' : 'You found this one before. Try a different way.'}`); this.t0 = 0
     }
